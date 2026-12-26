@@ -120,7 +120,7 @@ dialog::backdrop{background:var(--bg)}
 @media (max-width:374px){.placa img{height:28px}.ayuda,.boton-cruz{padding:0 .6rem;font-size:1.05rem}}
 @media (max-height:700px){
   :root{--carta-h:50svh}body{font-size:1.12rem}h1{font-size:clamp(3rem,16vw,5rem)}.ante{font-size:1.15rem}
-  .boton{min-height:56px}.carta .tit{font-size:1.5rem;margin-bottom:.4rem}.carta .texto{padding:.5rem .7rem .7rem}.carta.lista .que{min-height:46px}
+  .boton{min-height:56px}.carta .tit{font-size:1.5rem;margin-bottom:.4rem}.carta .texto{padding:.5rem .7rem .7rem}.carta.lista .que{min-height:46px}.carta .num{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.carta img{object-position:50% 18%}
   .mandos button{min-height:52px}.opcion{min-height:56px;font-size:1.12rem;margin-bottom:.5rem}.detras{padding:.8rem}.detras h2{font-size:1.7rem;margin-bottom:.7rem}.nota{min-height:3.4rem}.pie{min-height:5rem}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:150ms!important;transition-delay:0s!important}}

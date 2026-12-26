@@ -27,7 +27,7 @@
   const medianoche = () => { const f = new Date(); return new Date(f.getFullYear(), f.getMonth(), f.getDate()); };
   const diaActual = () => (yo.inicio ? Math.max(1, Math.min(31, Math.round((medianoche() - fecha(1)) / 864e5) + 1)) : 0);
   const abierta = (d) => d <= diaActual();
-  const cuando = (d) => { const n = d - diaActual(); return n === 1 ? 'mañana' : 'el ' + fecha(d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''); };
+  const cuando = (d) => { if (!yo.inicio) return `el día ${d}`; const n = d - diaActual(); return n === 1 ? 'mañana' : 'el ' + fecha(d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''); };
 
   let tAviso; const aviso = (t) => { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2600); };
   const nodo = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
@@ -50,7 +50,7 @@
     });
     $('#cuenta').textContent = yo.piezas.length;
     Mapa.estado(E.map((e) => !abierta(e.d) ? 'cerrada' : yo.piezas.includes(e.d) ? 'hecha' : 'abierta'));
-    $('#estado').textContent = act === 31 ? 'El camino entero está abierto' : `Hoy es tu día ${act}`;
+    $('#estado').textContent = act === 31 ? 'El camino entero está abierto' : act ? `Hoy es tu día ${act}` : '';
     $('#empezar').textContent = act ? `Seguir: día ${act}` : 'Empezar hoy';
   }
   function centra(d, yaMismo) { const li = lis[d]; tira.scrollTo({ left: li.offsetLeft - (tira.clientWidth - li.offsetWidth) / 2, behavior: yaMismo || reduce ? 'auto' : 'smooth' }); }

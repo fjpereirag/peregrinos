@@ -1,4 +1,4 @@
-// Las etapas de «Peregrinos de enero».
+// Las etapas de «Peregrinos».
 // r[0] es SIEMPRE la respuesta buena; la página baraja el orden al mostrarla.
 // Los vídeos disponibles están en videos.js (lo escribe web_publicar.sh).
 window.ETAPAS = [
