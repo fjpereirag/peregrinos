@@ -95,7 +95,7 @@ dialog::backdrop{background:var(--bg)}
 #retablo path{fill:rgba(201,163,91,.05);stroke:var(--accent);stroke-opacity:.6;stroke-width:2.5}
 #retablo text{fill:var(--muted);font:500 40px var(--cuerpo);text-anchor:middle;dominant-baseline:central;font-variant-numeric:lining-nums}
 .pieza{position:absolute;transform:translateZ(10px)}
-.pieza.nueva{z-index:5;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.pieza.nueva{z-index:5}
 #retablo.completa svg{opacity:0}
 
 #aviso{position:fixed;z-index:9;left:50%;top:calc(env(safe-area-inset-top) + 5.4rem);transform:translate(-50%,-1rem);width:max-content;max-width:88vw;padding:.75rem 1.1rem;background:var(--fg);color:var(--bg);text-align:center;opacity:0;pointer-events:none;transition:opacity 300ms,transform 400ms var(--ease)}
@@ -107,5 +107,6 @@ dialog::backdrop{background:var(--bg)}
   #portada{padding-bottom:3.5rem}
   .carta:hover{border-color:var(--accent)}.opcion:not(:disabled):hover{background:rgba(201,163,91,.12)}
 }
-@media (max-height:620px){:root{--carta-h:52svh}h1{font-size:clamp(3rem,15vh,5rem)}.placa img{height:28px}.carta .tit{font-size:1.4rem}}
+@media (max-height:720px){:root{--carta-h:50svh}.carta .tit{font-size:1.4rem}.carta img+.texto{padding-top:1.5rem;min-height:43%}}
+@media (max-height:620px){h1{font-size:clamp(3rem,15vh,5rem)}.placa img{height:28px}.carta .tit{font-size:1.4rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:150ms!important;transition-delay:0s!important}}

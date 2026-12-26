@@ -124,8 +124,8 @@
   // ---------- la cruz ----------
   const C = window.CRUZ, retablo = $('#retablo'); let imagen = null;
   const cargaCruz = () => imagen || (imagen = new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = 'img/cruz.webp'; }));
-  function pintaPieza(im, p) {
-    const [x0, y0, x1, y1] = p.caja, f = Math.min(1, im.width / C.w), c = nodo('canvas', 'pieza'); c.width = Math.round((x1 - x0) * f); c.height = Math.round((y1 - y0) * f);
+  function pintaPieza(im, p, grande) {
+    const [x0, y0, x1, y1] = p.caja, f = grande ? 2 : Math.min(1, im.width / C.w), c = nodo('canvas', 'pieza'); c.width = Math.round((x1 - x0) * f); c.height = Math.round((y1 - y0) * f);
     Object.assign(c.style, { left: x0 / C.w * 100 + '%', top: y0 / C.h * 100 + '%', width: (x1 - x0) / C.w * 100 + '%', height: (y1 - y0) / C.h * 100 + '%' });
     const g = c.getContext('2d'), P = new Path2D(p.d); g.scale(f, f); g.translate(-x0, -y0); g.save(); g.clip(P); g.drawImage(im, 0, 0, C.w, C.h);
     g.globalCompositeOperation = 'source-atop'; g.lineWidth = 3; g.strokeStyle = 'rgba(11,10,8,.5)'; g.stroke(P); g.restore(); return c;
@@ -143,7 +143,7 @@
     retablo.append(svg); muestra(dlg);
     let im; try { im = await cargaCruz(); } catch (e) { imagen = null; aviso('No se ha podido cargar la cruz. Comprueba la conexión.'); return; }
     let ficha = null;
-    C.piezas.forEach((p) => { if (!yo.piezas.includes(p.dia)) return; const c = pintaPieza(im, p); retablo.append(c); if (p.dia === nueva) ficha = c; });
+    C.piezas.forEach((p) => { if (!yo.piezas.includes(p.dia)) return; const c = pintaPieza(im, p, p.dia === nueva); retablo.append(c); if (p.dia === nueva) ficha = c; });
     const acaba = () => {
       if (ficha) ficha.classList.remove('nueva'); retablo.classList.add('mece'); if (n === 31) retablo.classList.add('completa'); pc.textContent = '';
       if (n === 31) pc.append(nodo('p', '', 'Ante esta cruz rezaba san Francisco en San Damián. Buen camino de regreso: paz y bien.'), boton('Compartir la peregrinación', 'boton', () => comparte('He completado la Cruz de San Damián peregrinando por Tierra Santa con fray Tomás.', URL_WEB)));
