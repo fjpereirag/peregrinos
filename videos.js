@@ -1,0 +1,2 @@
+// Etapas con vídeo ya preparado (lo escribe web_publicar.sh)
+window.VIDEOS=[0,1,2,3,4,5,6,7,8,9,10,11,12];

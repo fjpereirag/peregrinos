@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Peregrinos de enero · Tierra Santa en 31 días con fray Tomás</title>
+<meta name="description" content="Una peregrinación por Tierra Santa durante el mes de enero. Cada día, un lugar, un vídeo y una pieza de la Cruz de San Damián.">
+<meta name="theme-color" content="#0B0A08">
+<link rel="canonical" href="https://fjpereirag.github.io/peregrinos-de-enero/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Peregrinos de enero · ¿Te vienes?">
+<meta property="og:description" content="Tierra Santa en 31 días con fray Tomás. Cada día, un vídeo y una pieza de la Cruz de San Damián.">
+<meta property="og:url" content="https://fjpereirag.github.io/peregrinos-de-enero/">
+<meta property="og:image" content="https://fjpereirag.github.io/peregrinos-de-enero/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="en-portada">
+<div id="mapa-plano" aria-hidden="true"></div>
+<canvas id="mapa" aria-hidden="true"></canvas>
+<div class="velo" aria-hidden="true"></div>
+
+<header>
+  <span class="placa"><img src="img/logo_revista.png" alt="Revista Tierra Santa" width="225" height="98"></span>
+  <button id="ver-cruz" class="boton-cruz" type="button">
+    <svg viewBox="0 0 24 30" width="18" height="23" aria-hidden="true"><path d="M8 1h8v7h7v7h-5v7h-3v7H9v-7H6v-7H1V8h7z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span><b id="cuenta">0</b> de 31<span class="oculto"> piezas de la cruz. Ver la cruz</span></span>
+  </button>
+</header>
+
+<main>
+  <section id="portada">
+    <p class="ante" id="ante">Del 1 al 31 de enero de 2027</p>
+    <h1>Peregrinos<br>de enero</h1>
+    <p class="entrada">Tierra Santa, día a día, con fray Tomás. Mira el vídeo, responde a una pregunta y gana una pieza de la Cruz de San Damián.</p>
+    <button class="boton" id="empezar" type="button">Ponerme en camino</button>
+  </section>
+
+  <section id="camino" aria-label="Las etapas del camino" inert>
+    <p class="estado" id="estado"></p>
+    <ol id="tira"></ol>
+    <button class="hoy" id="ir-hoy" type="button">Ir a la etapa de hoy</button>
+  </section>
+</main>
+
+<dialog id="etapa" aria-labelledby="et-titulo">
+  <div class="barra">
+    <p><span id="et-dia"></span><strong id="et-titulo"></strong></p>
+    <button class="cerrar" type="button" data-cerrar aria-label="Volver al mapa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="escena">
+    <div class="hoja" id="hoja">
+      <div class="cara delante" id="delante"></div>
+      <div class="cara detras" id="detras"></div>
+    </div>
+  </div>
+  <div class="pie" id="et-pie"></div>
+</dialog>
+
+<dialog id="cruz" aria-labelledby="cr-titulo">
+  <div class="barra">
+    <p><span>Cruz de San Damián</span><strong id="cr-titulo"></strong></p>
+    <button class="cerrar" type="button" data-cerrar aria-label="Volver al mapa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="escena"><div id="retablo"></div></div>
+  <div class="pie" id="cr-pie"></div>
+</dialog>
+
+<p id="aviso" role="status"></p>
+<noscript><p class="sin-js">Para recorrer esta peregrinación hace falta tener activado JavaScript en el navegador.</p></noscript>
+
+<script src="videos.js" defer></script>
+<script src="datos.js" defer></script>
+<script src="piezas.js" defer></script>
+<script src="assets/altura.js" defer></script>
+<script src="vendor/three.min.js" defer></script>
+<script src="mapa.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
