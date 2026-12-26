@@ -3,20 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Peregrinos de enero · Tierra Santa en 31 días con fray Tomás</title>
-<meta name="description" content="Una peregrinación por Tierra Santa durante el mes de enero. Cada día, un lugar, un vídeo y una pieza de la Cruz de San Damián.">
-<meta name="theme-color" content="#0B0A08">
-<link rel="canonical" href="https://fjpereirag.github.io/peregrinos-de-enero/">
+<title>Peregrinos · Tierra Santa en 31 días con fray Tomás</title>
+<meta name="description" content="Una peregrinación por Tierra Santa en 31 días. Empiezas cuando quieras: cada día, un lugar, un vídeo y una pieza de la Cruz de San Damián.">
+<meta name="theme-color" content="#F9F2E3">
+<link rel="canonical" href="https://fjpereirag.github.io/peregrinos/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Peregrinos de enero · ¿Te vienes?">
-<meta property="og:description" content="Tierra Santa en 31 días con fray Tomás. Cada día, un vídeo y una pieza de la Cruz de San Damián.">
-<meta property="og:url" content="https://fjpereirag.github.io/peregrinos-de-enero/">
-<meta property="og:image" content="https://fjpereirag.github.io/peregrinos-de-enero/og.jpg">
+<meta property="og:title" content="Peregrinos · ¿Te vienes?">
+<meta property="og:description" content="Empieza el día que quieras, con fray Tomás. Cada día, un vídeo y una pieza de la Cruz de San Damián.">
+<meta property="og:url" content="https://fjpereirag.github.io/peregrinos/">
+<meta property="og:image" content="https://fjpereirag.github.io/peregrinos/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fuentes/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="img/icono-iphone.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peregrinos"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body class="en-portada">
@@ -26,6 +30,7 @@
 
 <header>
   <span class="placa"><img src="img/logo_revista.png" alt="Revista Tierra Santa" width="225" height="98"></span>
+  <button class="ayuda" type="button" data-abre="ayuda">Ayuda</button>
   <button id="ver-cruz" class="boton-cruz" type="button">
     <svg viewBox="0 0 24 30" width="18" height="23" aria-hidden="true"><path d="M8 1h8v7h7v7h-5v7h-3v7H9v-7H6v-7H1V8h7z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
     <span><b id="cuenta">0</b> de 31<span class="oculto"> piezas de la cruz. Ver la cruz</span></span>
@@ -34,16 +39,21 @@
 
 <main>
   <section id="portada">
-    <p class="ante" id="ante">Del 1 al 31 de enero de 2027</p>
-    <h1>Peregrinos<br>de enero</h1>
-    <p class="entrada">Tierra Santa, día a día, con fray Tomás. Mira el vídeo, responde a una pregunta y gana una pieza de la Cruz de San Damián.</p>
-    <button class="boton" id="empezar" type="button">Ponerme en camino</button>
+    <h1>Peregrinos</h1>
+    <p class="ante">Tierra Santa en 31 días, con fray Tomás</p>
+    <p class="entrada">Cada día, un lugar y un vídeo corto. Después respondes a una pregunta y ganas una pieza de la Cruz de San Damián.</p>
+    <button class="boton" id="empezar" type="button">Empezar hoy</button>
+    <button class="boton claro" type="button" data-abre="guardar">Guardar en mi móvil</button>
   </section>
 
   <section id="camino" aria-label="Las etapas del camino" inert>
     <p class="estado" id="estado"></p>
     <ol id="tira"></ol>
-    <button class="hoy" id="ir-hoy" type="button">Ir a la etapa de hoy</button>
+    <nav class="mandos" aria-label="Moverse por el camino">
+      <button id="antes" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Antes</button>
+      <button id="ir-hoy" type="button">Hoy</button>
+      <button id="despues" type="button">Después<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+    </nav>
   </section>
 </main>
 
@@ -68,6 +78,49 @@
   </div>
   <div class="escena"><div id="retablo"></div></div>
   <div class="pie" id="cr-pie"></div>
+</dialog>
+
+<dialog id="ayuda" class="hojas" aria-labelledby="ay-titulo">
+  <div class="barra"><p><strong id="ay-titulo">Cómo se hace el camino</strong></p><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <div class="papel">
+    <ol class="pasos">
+      <li>Cada día se abre una etapa. Toca la carta para ver el vídeo.</li>
+      <li>Cuando acabe, responde a la pregunta. Si fallas, puedes volver a intentarlo.</li>
+      <li>Al acertar ganas una pieza de la Cruz de San Damián. Son 31.</li>
+    </ol>
+    <p>Si un día no puedes, no pasa nada: las etapas abiertas te esperan.</p>
+    <button class="boton" type="button" data-abre="guardar">Guardar en mi móvil</button>
+    <button class="enlace" id="otra-vez" type="button">Empezar el camino de nuevo</button>
+    <div id="seguro" hidden><p>Se borrarán tus piezas y volverás al día 1. ¿Seguro?</p><button class="boton claro" id="no-borrar" type="button">No, seguir como estoy</button><button class="enlace" id="si-borrar" type="button">Sí, empezar de nuevo</button></div>
+  </div>
+</dialog>
+
+<dialog id="guardar" class="hojas" aria-labelledby="gu-titulo">
+  <div class="barra"><p><strong id="gu-titulo">Guardar en el móvil</strong></p><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <div class="papel">
+    <p class="con-icono"><img src="img/icono-192.png" alt="" width="84" height="84" loading="lazy"><span>Tendrás a fray Tomás entre tus aplicaciones y entrarás con un toque.</span></p>
+    <div data-caso="boton"><button class="boton" id="instalar" type="button">Guardar ahora</button></div>
+    <div data-caso="iphone">
+      <ol class="pasos">
+        <li>Toca <b>Compartir</b> <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>. Si no lo ves, toca antes los tres puntos.</li>
+        <li>Baja por la lista y elige <b>Añadir a pantalla de inicio</b> <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 4h16v16H4zM12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>.</li>
+        <li>Toca <b>Añadir</b>.</li>
+      </ol>
+    </div>
+    <div data-caso="android">
+      <ol class="pasos">
+        <li>Toca los <b>tres puntos</b> <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg> del navegador.</li>
+        <li>Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.</li>
+        <li>Toca <b>Instalar</b> o <b>Añadir</b>.</li>
+      </ol>
+    </div>
+    <div data-caso="dentro">
+      <p>Estás viendo la página dentro de otra aplicación, y desde aquí no se puede guardar.</p>
+      <ol class="pasos"><li>Copia la dirección.</li><li>Abre <b class="navegador">Chrome</b> y pégala arriba.</li><li>Vuelve a tocar «Guardar en mi móvil».</li></ol>
+      <p class="direccion">fjpereirag.github.io/peregrinos</p><button class="boton copiar" type="button">Copiar la dirección</button>
+    </div>
+    <div data-caso="ordenador"><p>Abre esta dirección en tu teléfono o tableta y toca allí «Guardar en mi móvil».</p><p class="direccion">fjpereirag.github.io/peregrinos</p><button class="boton copiar" type="button">Copiar la dirección</button></div>
+  </div>
 </dialog>
 
 <p id="aviso" role="status"></p>
