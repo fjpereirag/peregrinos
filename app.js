@@ -42,7 +42,7 @@
       q.append(!ab ? `Se abre ${cuando(e.d)}` : hecha ? 'Pieza conseguida' : !v ? 'Vídeo en camino' : yo.vistos.includes(e.d) && e.d ? 'Responder' : 'Ver el vídeo');
       t.append(nodo('span', 'num', e.d && e.d === act ? `Hoy · ${nombre(e)}` : nombre(e)), nodo('span', 'tit', e.titulo), q); b.append(t);
       b.addEventListener('click', () => { centra(e.d); abre(e.d); });
-      li.append(b); tira.append(li); return li;
+      li.append(b); if (e.d) tira.append(li); return li;   // la invitación (0) va en la portada, no en el camino
     });
     $('#cuenta').textContent = yo.piezas.length;
     $('#empezar').textContent = act ? `Seguir: día ${act}` : 'Empezar hoy';
@@ -56,12 +56,15 @@
   const OLIVO = '<ellipse cx="0" cy="1" rx="17" ry="4" fill="#5E4E3B" opacity=".13"/><path d="M-3 0C-2-9-6-13-9-19M2 0C1-10 5-14 9-20M-3 0H3L2-14H-2Z" fill="#8A6F4D" stroke="#8A6F4D" stroke-width="2.4" stroke-linecap="round"/><g fill="#8C9A6A"><circle cx="-11" cy="-24" r="10"/><circle cx="11" cy="-25" r="10"/><circle cx="0" cy="-33" r="12"/></g><g fill="#A9B585"><circle cx="-13" cy="-28" r="6"/><circle cx="8" cy="-31" r="6"/><circle cx="-2" cy="-39" r="7"/></g>';
   const PIEDRAS = '<path d="M-9 2C-10-5-3-8 1-5 4-9 11-5 10 2Z" fill="#D9C7A2"/><path d="M-9 2C-10-5-3-8 1-5-1-3-3 0-2 2Z" fill="#C6B189"/>';
   function pintaSenda() {
-    const top = tira.offsetTop, carril = lis[0].firstChild.offsetLeft + lis[0].offsetLeft, act = diaActual(), al = ruta.offsetHeight, an = ruta.offsetWidth;
-    P = lis.map((li, i) => ({ x: carril * (i % 2 ? .64 : .36), y: top + medio(li) })); P.unshift({ x: carril * .6, y: P[0].y - 150 }); P.push({ x: carril * .4, y: P[P.length - 1].y + 170 });
+    const top = tira.offsetTop, carril = lis[1].firstChild.offsetLeft + lis[1].offsetLeft, act = diaActual(), al = ruta.offsetHeight, an = ruta.offsetWidth;
+    P = lis.slice(1).map((li, i) => ({ x: carril * (i % 2 ? .71 : .29), y: top + medio(li) })); P.unshift({ x: carril * .6, y: P[0].y - 150 });   // P[d] es la marca del día d
+    P.push({ x: carril * .4, y: P[P.length - 1].y + 170 });
     let d = `M${P[0].x} ${P[0].y}`; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m = (a.y + b.y) / 2; d += `C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`; }
     let h = `<path d="${d}" class="borde"/><path d="${d}" class="tierra"/><path d="${d}" class="huellas"/>`;
-    E.forEach((e, i) => { const p = P[i + 1];
-      if (i % 3 === 1) h += `<g transform="translate(${p.x > carril / 2 ? 17 : carril - 15} ${p.y + 58})scale(.95)">${OLIVO}</g>`; else if (i % 3 === 2) h += `<g transform="translate(${p.x > carril / 2 ? 14 : carril - 14} ${p.y + 50})">${PIEDRAS}</g>`;
+    const libre = carril * .71 - 23, k = Math.min(1.25, libre / 46);
+    E.forEach((e, i) => { if (!e.d) return; const p = P[i], izq = p.x > carril / 2;
+      h += `<g class="monumento${abierta(e.d) ? '' : ' lejos'}" transform="translate(${izq ? libre / 2 + 1 : carril - libre / 2 - 1} ${p.y + 22})scale(${k.toFixed(3)})">${window.MONUMENTOS[e.d]}</g>`;
+      const pm = p.y + 74; if (i < 31 && i % 3 === 1) h += `<g transform="translate(${xEn(pm) > carril / 2 ? 13 : carril - 13} ${pm + 12})scale(.62)">${OLIVO}</g>`; else if (i < 31 && i % 3 === 2) h += `<g transform="translate(${xEn(pm) > carril / 2 ? 12 : carril - 12} ${pm + 6})scale(.8)">${PIEDRAS}</g>`;
       const c = yo.piezas.includes(e.d) ? 'hecha' : abierta(e.d) ? 'abierta' : 'cerrada';
       h += `<circle cx="${p.x}" cy="${p.y}" r="${e.d === act ? 11 : 8}" class="hito ${c}"/>${c === 'hecha' ? `<path d="M${p.x - 4} ${p.y}l3 3.4 5.4-6.6" class="visto"/>` : ''}`; });
     senda.setAttribute('viewBox', `0 0 ${an} ${al}`); senda.style.height = al + 'px'; senda.innerHTML = h;
@@ -69,8 +72,9 @@
   let pend = 0, para = 0, antesY = -1;
   function gira() {
     pend = 0; if (document.body.classList.contains('en-portada') || !P.length) return;
-    const alto = camino.clientHeight, c = camino.scrollTop + alto * .5, top = tira.offsetTop; let cerca = 0, md = 1e9;
+    const alto = camino.clientHeight, c = camino.scrollTop + alto * .5, top = tira.offsetTop; let cerca = 1, md = 1e9;
     lis.forEach((li, i) => {
+      if (!i) return;
       const o = top + medio(li) - c, a = Math.abs(o); if (a < md) { md = a; cerca = i; }
       if (a > alto) return; const k = Math.max(-1, Math.min(1, o / (alto * .62)));
       li.firstChild.style.transform = reduce ? '' : `rotateX(${(-k * 22).toFixed(2)}deg) scale(${(1 - Math.abs(k) * .13).toFixed(3)})`;
@@ -89,13 +93,15 @@
 
   function entra(d) {
     document.body.classList.remove('en-portada'); $('#camino').inert = false; $('#portada').inert = true;
-    pintaSenda(); const desde = Math.max(0, d - 1); centra(desde, true); gira(); setTimeout(() => centra(d), 350);   // llega andando desde la etapa anterior
+    pintaSenda(); const desde = Math.max(1, d - 1); centra(desde, true); gira(); setTimeout(() => centra(d), 350);   // llega andando desde la etapa anterior
   }
   $('#empezar').addEventListener('click', () => {
     if (!yo.inicio) { yo.inicio = dosc(new Date()); guarda(); pintaCartas(); }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     entra(diaActual());
   });
+
+  $('#te-vienes').addEventListener('click', () => abre(0));
 
   // ---------- ventanas ----------
   function muestra(dlg) { if (!dlg.open) dlg.showModal(); }
@@ -118,6 +124,7 @@
     if (!VIDEOS.includes(d)) {
       const c = nodo('div', 'vacio'); c.append(nodo('p', '', 'Fray Tomás viene de camino. El vídeo de esta etapa estará aquí muy pronto.')); delante.append(c); pie.textContent = ''; muestra($('#etapa')); return;
     }
+    $('#fray-portada').classList.remove('anda');
     const v = nodo('video'); v.src = `video/${dos(d)}.mp4`; v.poster = `img/${dos(d)}.webp`; v.controls = true; v.playsInline = true; v.preload = 'metadata';
     v.addEventListener('ended', () => {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen();

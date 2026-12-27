@@ -17,6 +17,7 @@ Una peregrinación por Tierra Santa en 31 días, con fray Tomás. Cada persona e
 | `video/`, `img/` | Vídeos ligeros (720 × 1280) y portadas, numerados por día |
 | `piezas.js` | Forma de las 31 piezas |
 | `img/fray-*.webp` | Fray Tomás caminante, en tres capas (cuerpo y pies) |
+| `monumentos.js` | Un pequeño monumento dibujado por día |
 | `sw.js` | Solo retira la versión que antes se podía instalar |
 | `app.js`, `estilo.css` | Calendario, vídeo, pregunta y puzle |
 
