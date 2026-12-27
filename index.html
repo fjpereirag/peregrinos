@@ -53,6 +53,15 @@
   <button id="ir-hoy" type="button" hidden>Ir a mi día</button>
 </main>
 
+<dialog id="dia" aria-labelledby="dia-titulo">
+  <div class="barra">
+    <svg id="dia-dibujo" viewBox="-25 -50 50 54" aria-hidden="true"></svg>
+    <p><span id="dia-num"></span><strong id="dia-titulo"></strong></p>
+    <button class="cerrar" type="button" data-cerrar aria-label="Volver al camino"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="ficha" id="ficha"></div>
+</dialog>
+
 <dialog id="etapa" aria-labelledby="et-titulo">
   <div class="barra">
     <p><span id="et-dia"></span><strong id="et-titulo"></strong></p>
@@ -76,13 +85,28 @@
   <div class="pie" id="cr-pie"></div>
 </dialog>
 
+<dialog id="certificado" class="hojas" aria-labelledby="ce-titulo">
+  <div class="barra"><p><span>Has llegado al final</span><strong id="ce-titulo">Tu certificado</strong></p><button class="cerrar" type="button" data-cerrar aria-label="Volver al camino"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <form id="ce-datos" class="papel">
+    <p>Has recorrido las 31 etapas y tu cruz está completa. Fray Tomás te ha preparado un recuerdo.</p>
+    <label for="ce-nombre">¿Qué nombre escribimos?</label>
+    <input id="ce-nombre" type="text" autocomplete="name" autocapitalize="words" maxlength="45" required>
+    <p class="menor">Tu nombre no sale de este móvil.</p>
+    <button class="boton" type="submit">Ver mi certificado</button>
+  </form>
+  <div id="ce-listo" hidden>
+    <div class="marco"><img id="ce-imagen" alt=""></div>
+    <div class="pie"><button class="boton" id="ce-guardar" type="button">Guardar o enviar</button><button class="enlace" id="ce-otro" type="button">Cambiar el nombre</button></div>
+  </div>
+</dialog>
+
 <dialog id="ayuda" class="hojas" aria-labelledby="ay-titulo">
   <div class="barra"><p><strong id="ay-titulo">Cómo se hace el camino</strong></p><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
   <div class="papel">
     <ol class="pasos">
-      <li>Cada día se abre una etapa. Toca la carta para ver el vídeo.</li>
-      <li>Cuando acabe, responde a la pregunta. Si fallas, puedes volver a intentarlo.</li>
-      <li>Al acertar ganas una pieza de la Cruz de San Damián. Son 31.</li>
+      <li>Cada día se abre una etapa. Toca la carta: hay un mensaje, un vídeo y una oración.</li>
+      <li>Cuando acabe el vídeo, responde a la pregunta. Si fallas, puedes volver a intentarlo.</li>
+      <li>Al acertar ganas una pieza de la Cruz de San Damián. Con las 31, recoges tu certificado de peregrino.</li>
     </ol>
     <p>Si un día no puedes, no pasa nada: las etapas abiertas te esperan.</p>
     <p>Este móvil recuerda por dónde vas. Para seguir, abre siempre el mismo enlace:</p>
@@ -99,7 +123,9 @@
 <script src="videos.js" defer></script>
 <script src="datos.js" defer></script>
 <script src="piezas.js" defer></script>
+<script src="textos.js" defer></script>
 <script src="monumentos.js" defer></script>
+<script src="certificado.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

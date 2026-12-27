@@ -8,13 +8,14 @@
 
   // ---------- lo que lleva hecho cada peregrino (se guarda solo en su móvil) ----------
   // Para revisar cualquier día: ?previa=12 (la página se comporta como si fuera el día 12 del camino)
-  const previa = Math.min(31, parseInt(new URLSearchParams(location.search).get('previa'), 10) || 0);
+  const pedida = parseInt(new URLSearchParams(location.search).get('previa'), 10) || 0, previa = Math.min(31, pedida);   // ?previa=32: camino terminado, para ver el certificado
   const CLAVE = previa ? 'peregrinos-previa' : 'peregrinos';
   const dosc = (f) => `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}`;
   const iso = /^\d{4}-\d\d-\d\d$/, limpia = (l) => (Array.isArray(l) ? [...new Set(l.filter((n) => Number.isInteger(n) && n >= 0 && n <= 31))] : []);
   let yo = { inicio: '', vistos: [], piezas: [] };
-  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) yo = { inicio: iso.test(g.inicio) ? g.inicio : '', vistos: limpia(g.vistos), piezas: limpia(g.piezas) }; } catch (e) { /* sin memoria: se juega igual */ }
+  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) yo = { inicio: iso.test(g.inicio) ? g.inicio : '', fin: iso.test(g.fin) ? g.fin : '', vistos: limpia(g.vistos), piezas: limpia(g.piezas) }; } catch (e) { /* sin memoria: se juega igual */ }
   if (previa) { const f = new Date(); f.setDate(f.getDate() - previa + 1); yo.inicio = dosc(f); }
+  if (pedida === 32) yo.piezas = Array.from({ length: 31 }, (_, i) => i + 1);
   const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) { /* idem */ } };
   const anota = (l, d) => { if (!yo[l].includes(d)) { yo[l].push(d); guarda(); } };
 
@@ -30,21 +31,25 @@
   const nombre = (e) => e.d ? `Día ${e.d} · ${e.lugar}` : 'Antes de salir';
 
   // ---------- cartas ----------
-  const tira = $('#tira'); let lis = [], elegida = -1;
+  const tira = $('#tira'); let lis = [], fin = null, elegida = -1;
   function pintaCartas() {
     const act = diaActual(); tira.textContent = '';
     lis = E.map((e) => {
       const li = nodo('li'), b = nodo('button', 'carta'), ab = abierta(e.d), v = VIDEOS.includes(e.d), hecha = yo.piezas.includes(e.d); b.type = 'button';
-      if (!ab) b.classList.add('cerrada'); if (hecha) b.classList.add('hecha'); else if (ab && v) b.classList.add('lista'); if (e.d && e.d === act) b.classList.add('hoy');
-      if (ab && v) { const im = nodo('img'); im.src = `img/${dos(e.d)}.webp`; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; b.append(im); }
+      if (!ab) b.classList.add('cerrada'); if (hecha) b.classList.add('hecha'); else if (ab) b.classList.add('lista'); if (e.d && e.d === act) b.classList.add('hoy');
+      if (ab) { const im = nodo('img'); im.src = `img/${dos(e.d)}.webp`; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; b.append(im); }
       else if (e.d) b.append(nodo('span', 'grande', e.d)), b.lastChild.setAttribute('aria-hidden', 'true');
       const t = nodo('span', 'texto'), q = nodo('span', 'que');
-      q.append(!ab ? `Se abre ${cuando(e.d)}` : hecha ? 'Pieza conseguida' : !v ? 'Vídeo en camino' : yo.vistos.includes(e.d) && e.d ? 'Responder' : 'Ver el vídeo');
+      q.append(!ab ? `Se abre ${cuando(e.d)}` : hecha ? 'Pieza conseguida' : v && yo.vistos.includes(e.d) ? 'Responder' : 'Entrar');
       t.append(nodo('span', 'num', e.d && e.d === act ? `Hoy · ${nombre(e)}` : nombre(e)), nodo('span', 'tit', e.titulo), q); b.append(t);
-      b.addEventListener('click', () => { centra(e.d); abre(e.d); });
+      b.addEventListener('click', () => { centra(e.d); ficha(e.d); });
       li.append(b); if (e.d) tira.append(li); return li;   // la invitación (0) va en la portada, no en el camino
     });
-    $('#cuenta').textContent = yo.piezas.length;
+    // al final del camino, el certificado
+    const n = yo.piezas.length, b = nodo('button', 'carta final' + (n === 31 ? ' hoy lista' : ' cerrada')), t = nodo('span', 'texto'); b.type = 'button';
+    t.append(nodo('span', 'num', 'Al final del camino'), nodo('span', 'tit', 'Certificado del peregrino'), nodo('span', 'que', n === 31 ? 'Recoger' : n === 30 ? 'Te falta 1 pieza' : `Te faltan ${31 - n} piezas`)); b.append(t);
+    b.addEventListener('click', certificado); fin = nodo('li'); fin.append(b); tira.append(fin);
+    $('#cuenta').textContent = n;
     $('#empezar').textContent = act ? `Seguir: día ${act}` : 'Empezar hoy';
   }
   // ---------- el camino: una senda vertical y fray Tomás andando por ella ----------
@@ -58,24 +63,26 @@
   function pintaSenda() {
     const top = tira.offsetTop, carril = lis[1].firstChild.offsetLeft + lis[1].offsetLeft, act = diaActual(), al = ruta.offsetHeight, an = ruta.offsetWidth;
     P = lis.slice(1).map((li, i) => ({ x: carril * (i % 2 ? .71 : .29), y: top + medio(li) })); P.unshift({ x: carril * .6, y: P[0].y - 150 });   // P[d] es la marca del día d
-    P.push({ x: carril * .4, y: P[P.length - 1].y + 170 });
+    P.push({ x: carril * .71, y: top + medio(fin) });
     let d = `M${P[0].x} ${P[0].y}`; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m = (a.y + b.y) / 2; d += `C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`; }
     let h = `<path d="${d}" class="borde"/><path d="${d}" class="tierra"/><path d="${d}" class="huellas"/>`;
     const libre = carril * .71 - 23, k = Math.min(1.25, libre / 46);
     E.forEach((e, i) => { if (!e.d) return; const p = P[i], izq = p.x > carril / 2;
       h += `<g class="monumento${abierta(e.d) ? '' : ' lejos'}" transform="translate(${izq ? libre / 2 + 1 : carril - libre / 2 - 1} ${p.y + 22})scale(${k.toFixed(3)})">${window.MONUMENTOS[e.d]}</g>`;
-      const pm = p.y + 74; if (i < 31 && i % 3 === 1) h += `<g transform="translate(${xEn(pm) > carril / 2 ? 13 : carril - 13} ${pm + 12})scale(.62)">${OLIVO}</g>`; else if (i < 31 && i % 3 === 2) h += `<g transform="translate(${xEn(pm) > carril / 2 ? 12 : carril - 12} ${pm + 6})scale(.8)">${PIEDRAS}</g>`;
+      const pm = p.y + 74; if (i % 3 === 1) h += `<g transform="translate(${xEn(pm) > carril / 2 ? 13 : carril - 13} ${pm + 12})scale(.62)">${OLIVO}</g>`; else if (i % 3 === 2) h += `<g transform="translate(${xEn(pm) > carril / 2 ? 12 : carril - 12} ${pm + 6})scale(.8)">${PIEDRAS}</g>`;
       const c = yo.piezas.includes(e.d) ? 'hecha' : abierta(e.d) ? 'abierta' : 'cerrada';
       h += `<circle cx="${p.x}" cy="${p.y}" r="${e.d === act ? 11 : 8}" class="hito ${c}"/>${c === 'hecha' ? `<path d="M${p.x - 4} ${p.y}l3 3.4 5.4-6.6" class="visto"/>` : ''}`; });
+    const pf = P[32], ya = yo.piezas.length === 31;
+    h += `<g class="monumento${ya ? '' : ' lejos'}" transform="translate(${libre / 2 + 1} ${pf.y + 22})scale(${k.toFixed(3)})">${window.MONUMENTOS[32]}</g><circle cx="${pf.x}" cy="${pf.y}" r="11" class="hito ${ya ? 'abierta' : 'cerrada'}"/>`;
     senda.setAttribute('viewBox', `0 0 ${an} ${al}`); senda.style.height = al + 'px'; senda.innerHTML = h;
   }
   let pend = 0, para = 0, antesY = -1;
   function gira() {
     pend = 0; if (document.body.classList.contains('en-portada') || !P.length) return;
     const alto = camino.clientHeight, c = camino.scrollTop + alto * .5, top = tira.offsetTop; let cerca = 1, md = 1e9;
-    lis.forEach((li, i) => {
+    lis.concat(fin).forEach((li, i) => {
       if (!i) return;
-      const o = top + medio(li) - c, a = Math.abs(o); if (a < md) { md = a; cerca = i; }
+      const o = top + medio(li) - c, a = Math.abs(o); if (a < md && i < 32) { md = a; cerca = i; }
       if (a > alto) return; const k = Math.max(-1, Math.min(1, o / (alto * .62)));
       li.firstChild.style.transform = reduce ? '' : `rotateX(${(-k * 22).toFixed(2)}deg) scale(${(1 - Math.abs(k) * .13).toFixed(3)})`;
     });
@@ -107,7 +114,48 @@
   function muestra(dlg) { if (!dlg.open) dlg.showModal(); }
   document.querySelectorAll('dialog').forEach((dlg) => {
     dlg.querySelector('[data-cerrar]').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('close', () => { const v = dlg.querySelector('video'); if (v) v.pause(); if (!document.querySelector('dialog[open]')) { pintaCartas(); recoloca(); } });
+    dlg.addEventListener('close', () => { const v = dlg.querySelector('video'); if (v) v.pause(); if (dlg.id !== 'dia' && $('#dia').open) ficha(enFicha); if (!document.querySelector('dialog[open]')) { pintaCartas(); recoloca(); } });
+  });
+
+  // ---------- la pantalla del día: mensaje, vídeo y oración, sin tener que deslizar ----------
+  const hojaDia = $('#ficha'); let enFicha = 0;
+  function ficha(d) {
+    if (!abierta(d)) { aviso(`Esta etapa se abre ${cuando(d)}`); return; }
+    const e = E[d], x = window.TEXTOS[d], visto = yo.vistos.includes(d), hecha = yo.piezas.includes(d), hay = VIDEOS.includes(d); enFicha = d;
+    $('#dia-num').textContent = nombre(e); $('#dia-titulo').textContent = e.titulo; $('#dia-dibujo').innerHTML = window.MONUMENTOS[d]; hojaDia.textContent = '';
+    // la primera pregunta abre y la última cierra: se destacan sin cambiar el texto
+    const m = nodo('p', 'mensaje'), [, abre1, medio1, cierre] = x.t.match(/^(¿[^?]*\?)?([\s\S]*?)(¿[^?]*\?)?$/);
+    if (abre1) m.append(nodo('strong', '', abre1)); m.append(medio1.trim()); if (cierre) m.append(nodo('em', '', cierre));
+    const acc = nodo('div', 'acciones');
+    if (hay) {
+      const b = boton('', 'ver' + (visto && !hecha ? ' claro' : ''), () => abre(d)), im = nodo('img'); im.src = `img/${dos(d)}.webp`; im.alt = '';
+      b.append(im, nodo('span', '', visto || hecha ? 'Volver a ver el vídeo' : 'Ver el vídeo')); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'); acc.append(b);
+      if (visto && !hecha) acc.append(boton('Responder a la pregunta', 'boton', () => abre(d, true)));
+    } else acc.append(nodo('p', 'pronto', 'El vídeo de esta etapa llegará muy pronto.'));
+    const o = nodo('section', 'oracion'); o.append(nodo('h2', '', 'Oración'), nodo('p', '', x.o));
+    hojaDia.append(m, acc, o); muestra($('#dia')); cabe();
+  }
+  function cabe() { if (!$('#dia').open) return; let n = 23; do { hojaDia.style.fontSize = n + 'px'; n -= .5; } while (hojaDia.scrollHeight > hojaDia.clientHeight + 1 && n >= 15); hojaDia.scrollTop = 0; }
+  addEventListener('resize', cabe); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cabe);
+
+  // ---------- certificado ----------
+  let papel = null;
+  function certificado() {
+    if (yo.piezas.length < 31) { aviso('Te espera cuando completes la cruz'); return; }
+    if (!yo.fin) { yo.fin = dosc(new Date()); if (!previa) guarda(); }
+    $('#ce-datos').hidden = false; $('#ce-listo').hidden = true; muestra($('#certificado'));
+  }
+  $('#ce-datos').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const quien = $('#ce-nombre').value.trim().replace(/\s+/g, ' '); if (!quien) { aviso('Escribe tu nombre'); return; }
+    const [y, m, n] = yo.fin.split('-').map(Number), c = await window.CERTIFICADO(quien, new Date(y, m - 1, n).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
+    const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); papel = new File([b], 'certificado-peregrino.png', { type: 'image/png' });
+    const im = $('#ce-imagen'); URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(papel); im.alt = `Certificado del peregrino a nombre de ${quien}`;
+    $('#ce-nombre').blur(); $('#ce-datos').hidden = true; $('#ce-listo').hidden = false;
+  });
+  $('#ce-otro').addEventListener('click', () => { $('#ce-datos').hidden = false; $('#ce-listo').hidden = true; });
+  $('#ce-guardar').addEventListener('click', async () => {
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [papel] })) { try { await navigator.share({ files: [papel] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = nodo('a'); a.href = $('#ce-imagen').src; a.download = papel.name; document.body.append(a); a.click(); a.remove(); aviso('Certificado guardado en Descargas');
   });
 
   // ---------- etapa: primero el vídeo, después la pregunta ----------
@@ -115,7 +163,7 @@
   function vuelta(si) { hoja.classList.toggle('vuelta', si); delante.inert = si; detras.inert = !si; if (si) { const v = delante.querySelector('video'); if (v) v.pause(); } }
   const boton = (txt, cls, fn) => { const b = nodo('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
-  function abre(d) {
+  function abre(d, preguntar) {
     const e = E[d];
     if (!abierta(d)) { aviso(`Esta etapa se abre ${cuando(d)}`); return; }
     $('#et-dia').textContent = nombre(e); $('#et-titulo').textContent = e.titulo;
@@ -131,12 +179,12 @@
       anota('vistos', d); pieEtapa(d); if (d && !yo.piezas.includes(d)) setTimeout(() => { if ($('#etapa').open && v.ended) pregunta(d); }, 700);
     });
     v.addEventListener('error', () => aviso('No se ha podido cargar el vídeo. Comprueba la conexión.'));
-    delante.append(v); pieEtapa(d); muestra($('#etapa')); v.play().catch(() => {});
+    delante.append(v); pieEtapa(d); muestra($('#etapa')); if (preguntar) pregunta(d); else v.play().catch(() => {});
   }
   function pieEtapa(d) {
     pie.textContent = '';
     if (d === 0) { pie.append(boton('Invitar a alguien', 'boton', () => comparte('Peregrinos: Tierra Santa en 31 días con fray Tomás. Empiezas el día que quieras. ¿Te vienes?', URL_WEB))); return; }
-    if (yo.piezas.includes(d)) { pie.append(boton('Ver la cruz', 'boton', () => { $('#etapa').close(); cruz(); })); return; }
+    if (yo.piezas.includes(d)) { pie.append(boton('Ver la cruz', 'boton', () => { $('#etapa').close(); $('#dia').close(); cruz(); })); return; }
     if (yo.vistos.includes(d)) { pie.append(boton('Ir a la pregunta', 'boton', () => pregunta(d))); return; }
     pie.append(nodo('p', '', 'Al terminar, una pregunta te dará la pieza.'), boton('Ya he visto el vídeo', 'enlace', () => { anota('vistos', d); pregunta(d); }));
   }
@@ -149,7 +197,7 @@
       if (k) { ev.currentTarget.classList.add('no'); ev.currentTarget.disabled = true; nota.textContent = ''; nota.append(nodo('span', 'casi', 'Casi. '), e.pista); return; }
       ops.forEach((o) => { o.disabled = true; }); ev.currentTarget.classList.add('si'); nota.textContent = ''; nota.append(nodo('b', '', 'Eso es. '), e.dato);
       const nueva = !yo.piezas.includes(d); anota('piezas', d); pie.textContent = '';
-      const b = boton('Colocar mi pieza', 'boton', () => { $('#etapa').close(); cruz(nueva ? d : 0); }); pie.append(b); b.focus({ preventScroll: true });
+      const b = boton('Colocar mi pieza', 'boton', () => { $('#etapa').close(); $('#dia').close(); cruz(nueva ? d : 0); }); pie.append(b); b.focus({ preventScroll: true });
     }));
     detras.append(...ops, nota);
     pie.append(boton('Volver a ver el vídeo', 'enlace', () => { vuelta(false); pieEtapa(d); const v = delante.querySelector('video'); v.currentTime = 0; v.play().catch(() => {}); }));
@@ -181,7 +229,7 @@
     C.piezas.forEach((p) => { if (!yo.piezas.includes(p.dia)) return; const c = pintaPieza(im, p, p.dia === nueva); retablo.append(c); if (p.dia === nueva) ficha = c; });
     const acaba = () => {
       if (ficha) ficha.classList.remove('nueva'); retablo.classList.add('mece'); if (n === 31) retablo.classList.add('completa'); pc.textContent = '';
-      if (n === 31) pc.append(nodo('p', '', 'Ante esta cruz rezaba san Francisco en San Damián. Buen camino de regreso: paz y bien.'), boton('Compartir la peregrinación', 'boton', () => comparte('He completado la Cruz de San Damián peregrinando por Tierra Santa con fray Tomás.', URL_WEB)));
+      if (n === 31) pc.append(nodo('p', '', 'Ante esta cruz rezaba san Francisco en San Damián. Buen camino de regreso: paz y bien.'), boton('Recoger mi certificado', 'boton', () => { $('#cruz').close(); certificado(); }), boton('Compartir la peregrinación', 'enlace', () => comparte('He completado la Cruz de San Damián peregrinando por Tierra Santa con fray Tomás.', URL_WEB)));
       else if (n === 0) pc.append(nodo('p', '', 'Cada número es un día. Responde a su pregunta y la pieza será tuya.'));
       else if (nueva && nueva < 31) pc.append(nodo('p', '', abierta(nueva + 1) ? `Sigue el camino: ${E[nueva + 1].titulo}.` : `La próxima etapa, ${E[nueva + 1].titulo}, se abre ${cuando(nueva + 1)}.`), boton('Compartir esta etapa', 'enlace', () => comparte(`Hoy he estado en ${E[nueva].titulo} con fray Tomás. ¿Te vienes?`, URL_WEB)));
       else pc.append(nodo('p', '', 'Cada número que falta es un día del camino.'));
