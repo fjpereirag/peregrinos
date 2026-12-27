@@ -105,6 +105,10 @@
     document.body.classList.remove('en-portada'); $('#camino').inert = false; $('#portada').inert = true;
     pintaSenda(); const desde = Math.max(1, d - 1); centra(desde, true); gira(); setTimeout(() => centra(d), 350);   // llega andando desde la etapa anterior
   }
+  // volver a la pantalla inicial; lo recorrido se conserva
+  $('#inicio').addEventListener('click', () => {
+    pintaCartas(); document.body.classList.add('en-portada'); $('#camino').inert = true; $('#portada').inert = false; antesY = -1; $('#empezar').focus({ preventScroll: true });
+  });
   $('#empezar').addEventListener('click', () => {
     if (!yo.inicio) { yo.inicio = dosc(new Date()); guarda(); pintaCartas(); }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -177,7 +181,6 @@
     if (!VIDEOS.includes(d)) {
       const c = nodo('div', 'vacio'); c.append(nodo('p', '', 'Fray Tomás viene de camino. El vídeo de esta etapa estará aquí muy pronto.')); delante.append(c); pie.textContent = ''; muestra($('#etapa')); return;
     }
-    $('#fray-portada').classList.remove('anda');
     const v = nodo('video'); v.src = `video/${dos(d)}.mp4`; v.poster = `img/${dos(d)}.webp`; v.controls = true; v.playsInline = true; v.preload = 'metadata';
     v.addEventListener('ended', () => {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen();
