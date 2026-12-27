@@ -16,8 +16,8 @@ Una peregrinación por Tierra Santa en 31 días, con fray Tomás. Cada persona e
 | `videos.js` | Qué etapas tienen ya vídeo |
 | `video/`, `img/` | Vídeos ligeros (720 × 1280) y portadas, numerados por día |
 | `piezas.js` | Forma de las 31 piezas |
-| `mapa.js` | Mapa 3D (Three.js). Sin 3D se muestra el mapa plano |
-| `app.webmanifest`, `sw.js` | Guardar en el móvil |
+| `img/fray-*.webp` | Fray Tomás caminante, en tres capas (cuerpo y pies) |
+| `sw.js` | Solo retira la versión que antes se podía instalar |
 | `app.js`, `estilo.css` | Calendario, vídeo, pregunta y puzle |
 
 Imágenes de fray Tomás y voces creadas con IA. Three.js: licencia MIT. Letras Cormorant Garamond y Source Serif 4: licencia OFL.

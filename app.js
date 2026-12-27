@@ -12,15 +12,11 @@
   const CLAVE = previa ? 'peregrinos-previa' : 'peregrinos';
   const dosc = (f) => `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}`;
   const iso = /^\d{4}-\d\d-\d\d$/, limpia = (l) => (Array.isArray(l) ? [...new Set(l.filter((n) => Number.isInteger(n) && n >= 0 && n <= 31))] : []);
-  let yo = { inicio: '', vistos: [], piezas: [] }, habia = false;
-  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) { habia = true; yo = { inicio: iso.test(g.inicio) ? g.inicio : '', vistos: limpia(g.vistos), piezas: limpia(g.piezas) }; } } catch (e) { /* sin memoria: se juega igual */ }
-  // En iPhone, el icono de la pantalla de inicio estrena memoria: lo ya hecho viaja en la dirección (?g=)
-  const traido = /^(\d{4}-\d\d-\d\d)_([\d.]*)$/.exec(new URLSearchParams(location.search).get('g') || '');
-  if (traido && !habia && !previa) { const p = limpia(traido[2].split('.').filter(Boolean).map(Number)); yo = { inicio: traido[1], vistos: [...p], piezas: p }; }
+  let yo = { inicio: '', vistos: [], piezas: [] };
+  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) yo = { inicio: iso.test(g.inicio) ? g.inicio : '', vistos: limpia(g.vistos), piezas: limpia(g.piezas) }; } catch (e) { /* sin memoria: se juega igual */ }
   if (previa) { const f = new Date(); f.setDate(f.getDate() - previa + 1); yo.inicio = dosc(f); }
   const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) { /* idem */ } };
   const anota = (l, d) => { if (!yo[l].includes(d)) { yo[l].push(d); guarda(); } };
-  if (traido && !habia) guarda();
 
   // ---------- calendario propio: el día 1 es el día en que cada uno empieza ----------
   const fecha = (d) => { const [y, m, n] = yo.inicio.split('-').map(Number); return new Date(y, m - 1, n + d - 1); };
@@ -43,39 +39,57 @@
       if (ab && v) { const im = nodo('img'); im.src = `img/${dos(e.d)}.webp`; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; b.append(im); }
       else if (e.d) b.append(nodo('span', 'grande', e.d)), b.lastChild.setAttribute('aria-hidden', 'true');
       const t = nodo('span', 'texto'), q = nodo('span', 'que');
-      q.append(nodo('i'), !ab ? `Se abre ${cuando(e.d)}` : hecha ? 'Pieza conseguida' : !v ? 'Vídeo en camino' : yo.vistos.includes(e.d) && e.d ? 'Responder' : 'Ver el vídeo');
-      t.append(nodo('span', 'num', nombre(e)), nodo('span', 'tit', e.titulo), q); b.append(t);
-      b.addEventListener('click', () => { if (elegida !== e.d) centra(e.d); else abre(e.d); });
+      q.append(!ab ? `Se abre ${cuando(e.d)}` : hecha ? 'Pieza conseguida' : !v ? 'Vídeo en camino' : yo.vistos.includes(e.d) && e.d ? 'Responder' : 'Ver el vídeo');
+      t.append(nodo('span', 'num', e.d && e.d === act ? `Hoy · ${nombre(e)}` : nombre(e)), nodo('span', 'tit', e.titulo), q); b.append(t);
+      b.addEventListener('click', () => { centra(e.d); abre(e.d); });
       li.append(b); tira.append(li); return li;
     });
     $('#cuenta').textContent = yo.piezas.length;
-    Mapa.estado(E.map((e) => !abierta(e.d) ? 'cerrada' : yo.piezas.includes(e.d) ? 'hecha' : 'abierta'));
-    $('#estado').textContent = act === 31 ? 'El camino entero está abierto' : act ? `Hoy es tu día ${act}` : '';
     $('#empezar').textContent = act ? `Seguir: día ${act}` : 'Empezar hoy';
   }
-  function centra(d, yaMismo) { const li = lis[d]; tira.scrollTo({ left: li.offsetLeft - (tira.clientWidth - li.offsetWidth) / 2, behavior: yaMismo || reduce ? 'auto' : 'smooth' }); }
-  let pend = 0;
+  // ---------- el camino: una senda vertical y fray Tomás andando por ella ----------
+  const camino = $('#camino'), ruta = $('#ruta'), senda = $('#senda'), fray = $('#fray'), irHoy = $('#ir-hoy');
+  const medio = (li) => li.offsetTop + li.offsetHeight / 2;
+  function centra(d, yaMismo) { camino.scrollTo({ top: tira.offsetTop + medio(lis[d]) - camino.clientHeight * .5, behavior: yaMismo || reduce ? 'auto' : 'smooth' }); }
+  let P = [];
+  const xEn = (y) => { let i = 0; while (i < P.length - 2 && y > P[i + 1].y) i++; const a = P[i], b = P[i + 1], u = Math.max(0, Math.min(1, (y - a.y) / (b.y - a.y))); return a.x + (b.x - a.x) * u * u * (3 - 2 * u); };
+  const OLIVO = '<ellipse cx="0" cy="1" rx="17" ry="4" fill="#5E4E3B" opacity=".13"/><path d="M-3 0C-2-9-6-13-9-19M2 0C1-10 5-14 9-20M-3 0H3L2-14H-2Z" fill="#8A6F4D" stroke="#8A6F4D" stroke-width="2.4" stroke-linecap="round"/><g fill="#8C9A6A"><circle cx="-11" cy="-24" r="10"/><circle cx="11" cy="-25" r="10"/><circle cx="0" cy="-33" r="12"/></g><g fill="#A9B585"><circle cx="-13" cy="-28" r="6"/><circle cx="8" cy="-31" r="6"/><circle cx="-2" cy="-39" r="7"/></g>';
+  const PIEDRAS = '<path d="M-9 2C-10-5-3-8 1-5 4-9 11-5 10 2Z" fill="#D9C7A2"/><path d="M-9 2C-10-5-3-8 1-5-1-3-3 0-2 2Z" fill="#C6B189"/>';
+  function pintaSenda() {
+    const top = tira.offsetTop, carril = lis[0].firstChild.offsetLeft + lis[0].offsetLeft, act = diaActual(), al = ruta.offsetHeight, an = ruta.offsetWidth;
+    P = lis.map((li, i) => ({ x: carril * (i % 2 ? .64 : .36), y: top + medio(li) })); P.unshift({ x: carril * .6, y: P[0].y - 150 }); P.push({ x: carril * .4, y: P[P.length - 1].y + 170 });
+    let d = `M${P[0].x} ${P[0].y}`; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m = (a.y + b.y) / 2; d += `C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`; }
+    let h = `<path d="${d}" class="borde"/><path d="${d}" class="tierra"/><path d="${d}" class="huellas"/>`;
+    E.forEach((e, i) => { const p = P[i + 1];
+      if (i % 3 === 1) h += `<g transform="translate(${p.x > carril / 2 ? 17 : carril - 15} ${p.y + 58})scale(.95)">${OLIVO}</g>`; else if (i % 3 === 2) h += `<g transform="translate(${p.x > carril / 2 ? 14 : carril - 14} ${p.y + 50})">${PIEDRAS}</g>`;
+      const c = yo.piezas.includes(e.d) ? 'hecha' : abierta(e.d) ? 'abierta' : 'cerrada';
+      h += `<circle cx="${p.x}" cy="${p.y}" r="${e.d === act ? 11 : 8}" class="hito ${c}"/>${c === 'hecha' ? `<path d="M${p.x - 4} ${p.y}l3 3.4 5.4-6.6" class="visto"/>` : ''}`; });
+    senda.setAttribute('viewBox', `0 0 ${an} ${al}`); senda.style.height = al + 'px'; senda.innerHTML = h;
+  }
+  let pend = 0, para = 0, antesY = -1;
   function gira() {
-    pend = 0; const c = tira.scrollLeft + tira.clientWidth / 2, paso = lis[1].offsetLeft - lis[0].offsetLeft; let cerca = 0, md = 1e9;
+    pend = 0; if (document.body.classList.contains('en-portada') || !P.length) return;
+    const alto = camino.clientHeight, c = camino.scrollTop + alto * .5, top = tira.offsetTop; let cerca = 0, md = 1e9;
     lis.forEach((li, i) => {
-      const o = (li.offsetLeft + li.offsetWidth / 2 - c) / paso, a = Math.abs(o); if (a < md) { md = a; cerca = i; }
-      if (a > 4) return; const k = Math.max(-1.6, Math.min(1.6, o));
-      li.firstChild.style.transform = reduce ? '' : `translateZ(${-Math.abs(k) * 70}px) rotateY(${-k * 30}deg)`;
+      const o = top + medio(li) - c, a = Math.abs(o); if (a < md) { md = a; cerca = i; }
+      if (a > alto) return; const k = Math.max(-1, Math.min(1, o / (alto * .62)));
+      li.firstChild.style.transform = reduce ? '' : `rotateX(${(-k * 22).toFixed(2)}deg) scale(${(1 - Math.abs(k) * .13).toFixed(3)})`;
     });
-    if (cerca !== elegida && !document.body.classList.contains('en-portada')) {
-      elegida = cerca; Mapa.lugar(cerca); $('#antes').disabled = cerca === 0; $('#despues').disabled = cerca === 31; $('#ir-hoy').disabled = cerca === diaActual();
-    }
+    elegida = cerca;
+    const y = Math.max(P[1].y, Math.min(P[P.length - 2].y, c)); fray.style.transform = `translate(${xEn(y).toFixed(1)}px,${y.toFixed(1)}px)`;
+    if (antesY >= 0 && Math.abs(y - antesY) > .5) { fray.classList.add('anda'); clearTimeout(para); para = setTimeout(() => fray.classList.remove('anda'), 260); } antesY = y;
+    const hoy = Math.abs(top + medio(lis[diaActual()]) - c) > alto * .55; irHoy.hidden = !hoy;
   }
   const pideGiro = () => { if (!pend) pend = requestAnimationFrame(gira); };
-  tira.addEventListener('scroll', pideGiro, { passive: true }); addEventListener('resize', () => { if (elegida >= 0) centra(elegida, true); pideGiro(); });
-  tira.addEventListener('focusin', (ev) => { if (!ev.target.matches(':focus-visible')) return; const i = lis.findIndex((l) => l.contains(ev.target)); if (i >= 0) centra(i); });
-  $('#ir-hoy').addEventListener('click', () => centra(diaActual()));
-  $('#antes').addEventListener('click', () => centra(Math.max(0, elegida - 1)));
-  $('#despues').addEventListener('click', () => centra(Math.min(31, elegida + 1)));
+  const recoloca = () => { pintaSenda(); pideGiro(); };
+  camino.addEventListener('scroll', pideGiro, { passive: true });
+  addEventListener('resize', () => { const d = elegida; recoloca(); if (d >= 0) centra(d, true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const d = elegida; recoloca(); if (d >= 0) centra(d, true); });
+  irHoy.addEventListener('click', () => centra(diaActual()));
 
   function entra(d) {
     document.body.classList.remove('en-portada'); $('#camino').inert = false; $('#portada').inert = true;
-    centra(d, true); elegida = -1; gira();
+    pintaSenda(); const desde = Math.max(0, d - 1); centra(desde, true); gira(); setTimeout(() => centra(d), 350);   // llega andando desde la etapa anterior
   }
   $('#empezar').addEventListener('click', () => {
     if (!yo.inicio) { yo.inicio = dosc(new Date()); guarda(); pintaCartas(); }
@@ -84,10 +98,10 @@
   });
 
   // ---------- ventanas ----------
-  function muestra(dlg) { if (!dlg.open) dlg.showModal(); Mapa.pausa(true); }
+  function muestra(dlg) { if (!dlg.open) dlg.showModal(); }
   document.querySelectorAll('dialog').forEach((dlg) => {
     dlg.querySelector('[data-cerrar]').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('close', () => { const v = dlg.querySelector('video'); if (v) v.pause(); if (!document.querySelector('dialog[open]')) { pintaCartas(); Mapa.pausa(false); pideGiro(); } });
+    dlg.addEventListener('close', () => { const v = dlg.querySelector('video'); if (v) v.pause(); if (!document.querySelector('dialog[open]')) { pintaCartas(); recoloca(); } });
   });
 
   // ---------- etapa: primero el vídeo, después la pregunta ----------
@@ -183,37 +197,21 @@
   }
 
   // ---------- arranque ----------
-  Mapa.crea($('#mapa'), E, (i) => { if (!document.body.classList.contains('en-portada')) centra(i); });
-  pintaCartas(); Mapa.general(); pideGiro();
+  pintaCartas();
   if (previa) entra(previa);
-  let dia = diaActual(); document.addEventListener('visibilitychange', () => { if (!document.hidden && diaActual() !== dia && !document.querySelector('dialog[open]')) { dia = diaActual(); pintaCartas(); pideGiro(); } });
+  let dia = diaActual(); document.addEventListener('visibilitychange', () => { if (!document.hidden && diaActual() !== dia && !document.querySelector('dialog[open]')) { dia = diaActual(); pintaCartas(); recoloca(); } });
 
   // ---------- ayuda y empezar de nuevo ----------
-  document.querySelectorAll('[data-abre]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.abre === 'guardar') prepara(); muestra($('#' + b.dataset.abre)); }));
+  document.querySelectorAll('[data-abre]').forEach((b) => b.addEventListener('click', () => muestra($('#' + b.dataset.abre))));
   const otra = $('#otra-vez'), seguro = $('#seguro');
   otra.addEventListener('click', () => { otra.hidden = true; seguro.hidden = false; });
   $('#no-borrar').addEventListener('click', () => { otra.hidden = false; seguro.hidden = true; });
   $('#si-borrar').addEventListener('click', () => { yo = { inicio: '', vistos: [], piezas: [] }; guarda(); location.href = location.pathname; });
 
-  // ---------- guardar en el móvil ----------
-  const ua = navigator.userAgent, iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
-  const dentro = /FBAN|FBAV|Instagram|musical_ly|TikTok|Bytedance|Line\/|; wv\)/i.test(ua) || (iphone && !/Safari\//.test(ua));   // navegador de otra aplicación
-  const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let ofrece = null;
-  if (instalada) document.querySelectorAll('[data-abre="guardar"]').forEach((b) => { b.hidden = true; });
-  if (iphone) { const m = $('link[rel=manifest]'); if (m) m.remove(); }     // así el icono conserva la dirección con lo ya hecho
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ofrece = e; if ($('#guardar').open) prepara(); });
-  addEventListener('appinstalled', () => { ofrece = null; document.querySelectorAll('dialog[open]').forEach((d) => d.close()); aviso('Guardado. Busca la cara de fray Tomás entre tus aplicaciones.'); });
-  function prepara() {
-    const caso = dentro ? 'dentro' : ofrece ? 'boton' : iphone ? 'iphone' : android ? 'android' : 'ordenador';
-    document.querySelectorAll('#guardar [data-caso]').forEach((n) => { n.hidden = n.dataset.caso !== caso; });
-    document.querySelectorAll('.navegador').forEach((n) => { n.textContent = iphone ? 'Safari' : 'Chrome'; });
-    if (iphone && !dentro && yo.inicio && !previa) history.replaceState(null, '', `?g=${yo.inicio}_${yo.piezas.join('.')}`);
-  }
-  $('#guardar').addEventListener('close', () => { if (traido || /[?&]g=/.test(location.search)) history.replaceState(null, '', location.pathname); });
-  $('#instalar').addEventListener('click', async () => { if (!ofrece) return; const o = ofrece; ofrece = null; o.prompt(); await o.userChoice; prepara(); });
-  document.querySelectorAll('.copiar').forEach((b) => b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(URL_WEB); aviso('Dirección copiada'); } catch (e) { aviso('Mantén pulsada la dirección para copiarla'); }
-  }));
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  $('#copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(URL_WEB); aviso('Enlace copiado'); } catch (e) { aviso('Mantén pulsada la dirección para copiarla'); }
+  });
+  // La versión anterior se podía instalar: se retira lo que dejó guardado
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((l) => l.forEach((r) => { if (r.scope.includes('/peregrinos/')) r.unregister(); })).catch(() => {});
+  if (window.caches) caches.keys().then((l) => l.filter((n) => n.startsWith('peregrinos-')).forEach((n) => caches.delete(n))).catch(() => {});
 })();
