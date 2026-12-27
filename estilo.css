@@ -123,4 +123,17 @@ dialog::backdrop{background:var(--bg)}
   .boton{min-height:56px}.carta .tit{font-size:1.5rem;margin-bottom:.4rem}.carta .texto{padding:.5rem .7rem .7rem}.carta.lista .que{min-height:46px}.carta .num{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.carta img{object-position:50% 10%}
   .mandos button{min-height:52px}.opcion{min-height:56px;font-size:1.12rem;margin-bottom:.5rem}.detras{padding:.8rem}.detras h2{font-size:1.7rem;margin-bottom:.7rem}.nota{min-height:3.4rem}.pie{min-height:5rem}
 }
+/* móvil tumbado: cartas apaisadas y ventanas que se deslizan */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--carta-h:calc(100svh - 190px);--carta-w:min(20rem,60vw)}
+  #portada{max-height:calc(100svh - 64px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;padding-bottom:.6rem}
+  #portada h1{font-size:3rem}#portada h1,#portada .ante,#portada .entrada{grid-column:1/-1;max-width:none}
+  #portada .ante{margin:.2rem 0 .3rem}#portada .entrada{margin-bottom:.6rem}#portada .boton{margin-bottom:0;max-width:none;font-size:1.15rem;padding:.4rem .8rem}
+  .velo{background:linear-gradient(180deg,transparent 0,rgba(249,242,227,.88) 34%,var(--bg) 60%)}
+  .placa img{height:30px}.ayuda,.boton-cruz{min-height:44px}
+  .estado{padding:.05rem .8rem;font-size:1rem}#tira{padding-top:.4rem;padding-bottom:.4rem}
+  .carta{flex-direction:row}.carta img,.carta .grande{flex:0 0 38%;width:38%;height:100%}.carta .grande{font-size:4rem}.carta .texto{flex:1;min-width:0;min-height:0;padding:.4rem .7rem}
+  .mandos button{min-height:48px}
+  dialog{overflow-y:auto}.escena{flex:none;height:calc(100svh - 84px);padding:.4rem 0}.pie{min-height:4.5rem;padding-bottom:.6rem}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:150ms!important;transition-delay:0s!important}}

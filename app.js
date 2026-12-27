@@ -29,7 +29,7 @@
   const abierta = (d) => d <= diaActual();
   const cuando = (d) => { if (!yo.inicio) return `el día ${d}`; const n = d - diaActual(); return n === 1 ? 'mañana' : 'el ' + fecha(d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''); };
 
-  let tAviso; const aviso = (t) => { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2600); };
+  let tAviso; const aviso = (t) => { const a = $('#aviso'); ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(a); void a.offsetWidth; a.textContent = t;   /* dentro de la ventana abierta: si no, queda detrás */ a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2600); };
   const nodo = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
   const nombre = (e) => e.d ? `Día ${e.d} · ${e.lugar}` : 'Antes de salir';
 
@@ -203,7 +203,7 @@
   if (instalada) document.querySelectorAll('[data-abre="guardar"]').forEach((b) => { b.hidden = true; });
   if (iphone) { const m = $('link[rel=manifest]'); if (m) m.remove(); }     // así el icono conserva la dirección con lo ya hecho
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ofrece = e; if ($('#guardar').open) prepara(); });
-  addEventListener('appinstalled', () => { ofrece = null; if ($('#guardar').open) $('#guardar').close(); aviso('Guardado. Busca la cara de fray Tomás entre tus aplicaciones.'); });
+  addEventListener('appinstalled', () => { ofrece = null; document.querySelectorAll('dialog[open]').forEach((d) => d.close()); aviso('Guardado. Busca la cara de fray Tomás entre tus aplicaciones.'); });
   function prepara() {
     const caso = dentro ? 'dentro' : ofrece ? 'boton' : iphone ? 'iphone' : android ? 'android' : 'ordenador';
     document.querySelectorAll('#guardar [data-caso]').forEach((n) => { n.hidden = n.dataset.caso !== caso; });
