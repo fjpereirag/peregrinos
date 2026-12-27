@@ -19,12 +19,15 @@
   const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) { /* idem */ } };
   const anota = (l, d) => { if (!yo[l].includes(d)) { yo[l].push(d); guarda(); } };
 
-  // ---------- calendario propio: el día 1 es el día en que cada uno empieza ----------
+  // ---------- cada uno a su ritmo: acertar la pregunta abre la etapa siguiente al momento; los días que pasan también abren etapas ----------
   const fecha = (d) => { const [y, m, n] = yo.inicio.split('-').map(Number); return new Date(y, m - 1, n + d - 1); };
   const medianoche = () => { const f = new Date(); return new Date(f.getFullYear(), f.getMonth(), f.getDate()); };
-  const diaActual = () => (yo.inicio ? Math.max(1, Math.min(31, Math.round((medianoche() - fecha(1)) / 864e5) + 1)) : 0);
-  const abierta = (d) => d <= diaActual();
-  const cuando = (d) => { if (!yo.inicio) return `el día ${d}`; const n = d - diaActual(); return n === 1 ? 'mañana' : 'el ' + fecha(d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''); };
+  const porFecha = () => (yo.inicio ? Math.max(1, Math.min(31, Math.round((medianoche() - fecha(1)) / 864e5) + 1)) : 0);
+  const tope = () => (yo.inicio ? Math.min(31, Math.max(porFecha(), 1 + Math.max(0, ...yo.piezas))) : 0);
+  const abierta = (d) => d <= tope();
+  // por dónde va: la primera etapa abierta que aún no tiene su pieza
+  const diaActual = () => { const n = tope(); for (let d = previa || 1; d <= n; d++) if (!yo.piezas.includes(d)) return d; return n; };
+  const cuando = (d) => `al acabar el día ${d - 1}`;
 
   let tAviso; const aviso = (t) => { const a = $('#aviso'); ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(a); void a.offsetWidth; a.textContent = t;   /* dentro de la ventana abierta: si no, queda detrás */ a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2600); };
   const nodo = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
@@ -41,7 +44,7 @@
       else if (e.d) b.append(nodo('span', 'grande', e.d)), b.lastChild.setAttribute('aria-hidden', 'true');
       const t = nodo('span', 'texto'), q = nodo('span', 'que');
       q.append(!ab ? `Se abre ${cuando(e.d)}` : hecha ? 'Pieza conseguida' : v && yo.vistos.includes(e.d) ? 'Responder' : 'Entrar');
-      t.append(nodo('span', 'num', e.d && e.d === act ? `Hoy · ${nombre(e)}` : nombre(e)), nodo('span', 'tit', e.titulo), q); b.append(t);
+      t.append(nodo('span', 'num', e.d && e.d === act ? `Tu etapa · Día ${e.d}` : nombre(e)), nodo('span', 'tit', e.titulo), q); b.append(t);
       b.addEventListener('click', () => { centra(e.d); ficha(e.d); });
       li.append(b); if (e.d) tira.append(li); return li;   // la invitación (0) va en la portada, no en el camino
     });
@@ -135,6 +138,8 @@
     const o = nodo('section', 'oracion'); o.append(nodo('h2', '', 'Oración'), nodo('p', '', x.o));
     hojaDia.append(m, acc, o); muestra($('#dia')); cabe();
   }
+  // fray Tomás camina hasta la etapa y se abre su pantalla
+  const sigue = (d) => setTimeout(() => { centra(d); setTimeout(() => { if (!document.querySelector('dialog[open]')) ficha(d); }, reduce ? 0 : 1100); }, 60);
   function cabe() { if (!$('#dia').open) return; let n = 23; do { hojaDia.style.fontSize = n + 'px'; n -= .5; } while (hojaDia.scrollHeight > hojaDia.clientHeight + 1 && n >= 15); hojaDia.scrollTop = 0; }
   addEventListener('resize', cabe); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cabe);
 
@@ -231,7 +236,7 @@
       if (ficha) ficha.classList.remove('nueva'); retablo.classList.add('mece'); if (n === 31) retablo.classList.add('completa'); pc.textContent = '';
       if (n === 31) pc.append(nodo('p', '', 'Ante esta cruz rezaba san Francisco en San Damián. Buen camino de regreso: paz y bien.'), boton('Recoger mi certificado', 'boton', () => { $('#cruz').close(); certificado(); }), boton('Compartir la peregrinación', 'enlace', () => comparte('He completado la Cruz de San Damián peregrinando por Tierra Santa con fray Tomás.', URL_WEB)));
       else if (n === 0) pc.append(nodo('p', '', 'Cada número es un día. Responde a su pregunta y la pieza será tuya.'));
-      else if (nueva && nueva < 31) pc.append(nodo('p', '', abierta(nueva + 1) ? `Sigue el camino: ${E[nueva + 1].titulo}.` : `La próxima etapa, ${E[nueva + 1].titulo}, se abre ${cuando(nueva + 1)}.`), boton('Compartir esta etapa', 'enlace', () => comparte(`Hoy he estado en ${E[nueva].titulo} con fray Tomás. ¿Te vienes?`, URL_WEB)));
+      else if (nueva && nueva < 31) pc.append(boton(`Seguir: ${E[nueva + 1].titulo}`, 'boton', () => { dlg.close(); sigue(nueva + 1); }), boton('Compartir esta etapa', 'enlace', () => comparte(`Hoy he estado en ${E[nueva].titulo} con fray Tomás. ¿Te vienes?`, URL_WEB)));
       else pc.append(nodo('p', '', 'Cada número que falta es un día del camino.'));
     };
     if (!ficha || reduce || !ficha.animate) { acaba(); return; }
